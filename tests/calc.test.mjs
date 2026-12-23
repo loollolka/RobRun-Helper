@@ -41,6 +41,13 @@ test('old saves: cargo goes, broken cells are repaired, Lenny becomes a number, 
   assert.deepEqual(s.bench.list, [{ id: 'b1', type: 'open', cells: [{ k: 'suitcase', d: 0, at: 0 }, null, { k: 'suitcase', d: .5, at: 7 }], mods: ['tools', null] }]);
   assert.equal(migrate(null), null); assert.deepEqual(migrate({ v: 2, coll: { have: { car_device_2: 1 } } }).coll.have, { car_device_2: 1 });
 });
+test('the mansion is gone: old raid plans and laundering desks keep working', () => {
+  const s = migrate({ v: 2, raid: { plan: [{ t: 'home_3', f: [0, 0, 0, 0] }, { t: 'home_2', f: [1, 0, 0, 0] }], own: [0, 0, 0] },
+    bench: { list: [{ id: 'b1', type: 'wash', grade: 2, cells: [], mods: ['cnt1', 'cnt1', 'cnt1', 'cnt1', 'cnt1', 'cnt1'], sum: 1e6, at: 5 }] } });
+  assert.deepEqual(s.raid.plan.map(p => p.t), ['home_2']);
+  const b = s.bench.list[0], homes = Object.values(R.WASH.homes); assert.equal(b.grade, homes.length - 1); assert.equal(b.sum, 1e6);
+  assert.ok(b.mods.length <= homes[b.grade].slots, `${b.mods.length} mods`);
+});
 test('grow table: all three mods make 40:00, with collecting 40:05', () => {
   const b = { type: 'grow', cells: [{ k: 'b1', d: 0, at: 0 }], mods: ['fan', 'pump', 'lamp'] };
   near(C.speed(b), 1.5); near(C.cellAt(b, b.cells[0], {}, 0).need, 2400);

@@ -25,6 +25,7 @@ sealed class MainWindow : Window
     readonly HashSet<string> _rang = [];
     List<Alarm> _alarms = [];
     bool _notify = true, _quit, _told;
+    bool _ru;                                           // the page and the window speak English unless its owner chose Russian
     double _size = 1;                                   // the owner's own correction of the automatic size
 
     record Alarm(string Id, long At, string Title, string Text);
@@ -40,8 +41,11 @@ sealed class MainWindow : Window
         _web.SizeChanged += (_, _) => Fit();
 
         var menu = new Forms.ContextMenuStrip();
-        menu.Items.Add("Открыть", null, (_, _) => Front());
-        menu.Items.Add("Выход", null, (_, _) => { _quit = true; Close(); });
+        menu.Items.Add("", null, (_, _) => Front());
+        menu.Items.Add("", null, (_, _) => { _quit = true; Close(); });
+        void Names() { menu.Items[0].Text = T("Open", "Открыть"); menu.Items[1].Text = T("Exit", "Выход"); }
+        ReadLanguage(); Names();
+        menu.Opening += (_, _) => Names();
         using (var icon = Site.Icon) _tray = new Forms.NotifyIcon { Icon = new System.Drawing.Icon(icon, Forms.SystemInformation.SmallIconSize), Text = "RobRun Helper", ContextMenuStrip = menu, Visible = true };
         _tray.MouseClick += (_, e) => { if (e.Button == Forms.MouseButtons.Left) Front(); };
         _tray.BalloonTipClicked += (_, _) => Front();
@@ -51,6 +55,13 @@ sealed class MainWindow : Window
         SourceInitialized += (_, _) => DarkTitle();
         Loaded += async (_, _) => await Start();
         Closed += (_, _) => { _clock.Stop(); _tray.Visible = false; _tray.Dispose(); };
+    }
+
+    string T(string en, string ru) => _ru ? ru : en;
+    void ReadLanguage()
+    {
+        using var doc = JsonDocument.Parse(Store.ReadState() ?? "{}");
+        _ru = doc.RootElement.ValueKind == JsonValueKind.Object && doc.RootElement.TryGetProperty("lang", out var v) && v.ValueKind == JsonValueKind.String && v.GetString() == "ru";
     }
 
     // ---- the page
@@ -88,7 +99,7 @@ sealed class MainWindow : Window
             core.Navigate(Site.Origin + "index.html");
         }
         catch (WebView2RuntimeNotFoundException) { NoRuntime(); }
-        catch (Exception e) { Store.Log(e); Content = Note("Окно не открылось: " + e.Message + "\nПодробности: " + Path.Combine(Store.Folder, "errors.log")); }
+        catch (Exception e) { Store.Log(e); Content = Note(T("The window did not open: ", "Окно не открылось: ") + e.Message + T("\nDetails: ", "\nПодробности: ") + Path.Combine(Store.Folder, "errors.log")); }
     }
 
     /// <summary>state.js: the page takes its marks from here at every load, so after a crash it comes back with the newest ones.</summary>
@@ -103,6 +114,10 @@ sealed class MainWindow : Window
         switch (m.GetProperty("t").GetString())
         {
             case "save": Store.SaveState(m.GetProperty("json").GetString()!); break;
+            case "lang":                                 // state.js is read again, so the page comes back in the other language
+                Store.SaveState(m.GetProperty("json").GetString()!); ReadLanguage();
+                _web.CoreWebView2.Reload();
+                break;
             case "alarms":
                 _notify = m.GetProperty("note").GetBoolean();
                 _alarms = [.. m.GetProperty("list").EnumerateArray().Select(a => new Alarm(a.GetProperty("id").GetString()!, a.GetProperty("at").GetInt64(), a.GetProperty("title").GetString()!, a.GetProperty("text").GetString()!))];
@@ -167,7 +182,8 @@ sealed class MainWindow : Window
         if (!_quit && _alarms.Count > 0)
         {
             Hide();
-            _tray.ShowBalloonTip(6000, "Таймеры ещё идут", "Программа осталась у часов и позвонит вовремя. Закрыть совсем: правый клик по значку, «Выход».", Forms.ToolTipIcon.None);
+            _tray.ShowBalloonTip(6000, T("Timers are still running", "Таймеры ещё идут"),
+                T("The program stays near the clock and will ring in time. To close it: right click the icon, Exit.", "Программа осталась у часов и позвонит вовремя. Закрыть совсем: правый клик по значку, «Выход»."), Forms.ToolTipIcon.None);
             return;
         }
         _quit = _told = true;
@@ -220,9 +236,9 @@ sealed class MainWindow : Window
 
     void NoRuntime()
     {
-        var link = new Hyperlink(new Run("Скачать WebView2 с сайта Microsoft")) { Foreground = new SolidColorBrush(Color.FromRgb(0xC5, 0xFB, 0x31)) };
+        var link = new Hyperlink(new Run(T("Download WebView2 from Microsoft", "Скачать WebView2 с сайта Microsoft"))) { Foreground = new SolidColorBrush(Color.FromRgb(0xC5, 0xFB, 0x31)) };
         link.Click += (_, _) => OpenOutside("https://developer.microsoft.com/microsoft-edge/webview2/");
-        var text = Note("В Windows не хватает компонента WebView2, на нём держится окно программы.\n");
+        var text = Note(T("Windows is missing the WebView2 component, the window of the program needs it.\n", "В Windows не хватает компонента WebView2, на нём держится окно программы.\n"));
         text.Inlines.Add(link);
         Content = text;
     }

@@ -1,5 +1,6 @@
 // Shell: navigation, header, pills on the right, key bar.
-import { S, $, save, ico, esc, delegate, hideTip, hms, span, host } from './core.js';
+import { S, $, save, ico, esc, delegate, hideTip, hms, span, host, setLang } from './core.js';
+import { LANG, tr } from './lang.js';
 import { wipeAt } from './calc.js';
 import { running, startAlarms } from './alarms.js';
 import term from './term.js';
@@ -42,7 +43,7 @@ function pills() {
   const now = Date.now(), out = [], run = running(now), next = run.find(a => a.at > now), ready = run.filter(a => a.at <= now).length;
   if (S.wipe.start) {
     const left = (wipeAt(S.wipe.start) - now) / 1000;
-    out.push(`<button class="pill ${left < 3600 ? 'bad' : left < 86400 ? 'warn' : ''}" data-act="go" data-id="wipe">${ico('Icon_Realm')}<small>Конфискация</small><span class="num">${left > 0 ? span(left) : 'прошла'}</span></button>`);
+    out.push(`<button class="pill ${left < 3600 ? 'bad' : left < 86400 ? 'warn' : ''}" data-act="go" data-id="wipe">${ico('Icon_Realm')}<small>${tr('Confiscation', 'Конфискация')}</small><span class="num">${left > 0 ? span(left) : tr('over', 'прошла')}</span></button>`);
   }
   if (next) out.push(`<button class="pill" data-act="bench" data-id="${S.bench.list.find(b => b.id === next.bench)?.type}">${ico('Icon_Watch')}<small>${esc(next.title)}</small><span class="num">${hms((next.at - now) / 1000)}</span></button>`);
   const html = out.join('');
@@ -51,6 +52,14 @@ function pills() {
   c.hidden = !ready; c.textContent = ready;
 }
 setInterval(pills, 500);
+
+// ---- language: index.html is written in English
+for (const b of $('#lang').children) { b.setAttribute('aria-pressed', b.lang === LANG); b.addEventListener('click', () => setLang(b.lang)); }
+if (LANG === 'ru') {
+  document.documentElement.lang = 'ru'; rail.setAttribute('aria-label', 'Разделы'); $('#lang').setAttribute('aria-label', 'Язык');
+  const z = $('#zoom'), [size, less, reset, more] = z.children;
+  z.setAttribute('aria-label', 'Размер интерфейса'); size.textContent = 'Размер'; less.setAttribute('aria-label', 'Мельче'); reset.title = 'Вернуть 100%'; more.setAttribute('aria-label', 'Крупнее');
+}
 
 // ---- size of the interface: the window does the zooming, the page only asks for more or less
 if (host) {

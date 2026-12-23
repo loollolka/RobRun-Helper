@@ -1,40 +1,54 @@
 # RobRun Helper
 
-Помощник для ROB RUN: отдельное окно рядом с игрой.
+English | [Русский](README.ru.md)
 
-## Запуск
+A free fan-made companion app for the Steam game **ROB RUN**: jail time calculator, interactive map of Looty Bay, timers for bushes and workbenches, barter list, collection tracker, raid calculator and wipe timer. It is a separate Windows window in English and Russian.
 
-На GitHub обе версии лежат в разделе Releases.
+## Download
 
-- `RobRun-Helper.exe`: маленький, нужен [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0).
-- `RobRun-Helper-portable.exe`: для другого ПК, .NET ставить не надо.
+**[Download RobRun-Helper-portable.exe](https://github.com/loollolka/RobRun-Helper/releases/latest/download/RobRun-Helper-portable.exe)** (71 MB, Windows 10 or 11, 64-bit)
 
-Обеим версиям нужен WebView2, в Windows 11 он уже есть. Отметки лежат в `%LOCALAPPDATA%\RobRun-Helper\state.json`.
-Если закрыть окно, когда идут таймеры, программа останется у часов. Закрыть совсем: правый клик по значку, «Выход».
-Размер интерфейса подстраивается под окно, поправить его можно внизу справа или Ctrl с «+», «−» и «0».
+1. Put the file in any folder. There is nothing to install.
+2. Run it. The file has no paid signature, so Windows may show "Windows protected your PC": click "More info", then "Run anyway". The SHA-256 of every file is in the release notes, and you can build the program yourself, see below.
+3. To update, close the program and replace the file. Your marks stay.
+4. To remove it, delete the file and the folder `%LOCALAPPDATA%\RobRun-Helper`, where your marks are kept.
 
-## Что внутри
+If you have the [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0), you can take the small [RobRun-Helper.exe](https://github.com/loollolka/RobRun-Helper/releases/latest/download/RobRun-Helper.exe) (6 MB).
+Both need WebView2. Windows 11 already has it; if it is missing, the program shows a link.
 
-- **Срок**: дерево поставок, деньги, приговор и что открывается за годы.
-- **Таймеры**: кусты, вскрытие, контрабанда, реактор, фризер, лабораторный стол, отмывка. Моды ставятся в ячейки и меняют время.
-- **Карта**: комнаты, этажи, сейфы, компьютеры, места груза и что взять с собой.
-- **Бартер**, **Коллекции**, **Рейд**, **Вайп**.
+If you close the window while timers are running, the program stays near the clock. To close it for good: right click the icon, Exit.
+The language (EN or RU) and the size are switched at the bottom right.
 
-## Игру программа не трогает
+![Map](docs/map-en.jpg)
 
-Она не открывает процесс, память, файлы и сеть игры, не читает экран, не рисует поверх игры и не нажимает клавиши.
-Сама страница в интернет не ходит. Данные один раз прочитаны из файлов игры, пока она была закрыта.
+![Jail time](docs/jail-time-en.jpg)
 
-## Откуда числа
+![Timers](docs/timers-en.jpg)
 
-- Из файлов игры: названия, картинки, наборы коллекций, планы зданий. Точки карты взяты из сборки Steam 26866884 (23.11.2026).
-- От игроков: цены, время, проценты модов, обмены, защита построек и правила срока. Источники:
+![Barter](docs/barter-en.jpg)
+
+## What is inside
+
+- **Jail time**: the shipment tree, money, the sentence and what the years unlock.
+- **Timers**: bushes, opening cargo, contraband, reactor, freezer, lab table, laundering. Mods go into slots and change the time.
+- **Map**: rooms, floors, safes, computers, cargo spots and what to bring.
+- **Barter**, **Collections**, **Raid**, **Wipe**.
+
+## It does not touch the game
+
+The program does not open the game's process, memory, files or network traffic, does not read the screen, does not draw over the game and does not press keys.
+The page itself does not go online. The data was read from the game files once, while the game was closed.
+
+## Where the numbers come from
+
+- Game files: names, pictures, collection sets, building plans. Map points come from Steam build 26866884 (23 Nov 2026).
+- Players: prices, times, mod percentages, trades, building defense and sentence rules. Sources:
   [robrun.info](https://robrun.info), [wikily](https://wikily.gg/rob-run), [ROB RUN Wiki](https://robrunwiki.com/),
   [robruncalc](https://robruncalc.com/en/jail-time/), [EtalonGame](https://etalongame.com/en/rob-run-barter-guide/),
   [MetaForge](https://metaforge.app/rob-run/heists), [gamerblurb](https://gamerblurb.com/articles/rob-run-cargo-workbench-guide).
-- После обновления игры числа могут устареть.
+- Numbers can become outdated after a game update.
 
-## Сборка
+## Building
 
-`source\build.cmd` (нужен .NET 10 SDK) кладёт оба exe рядом с этим файлом. Проверки расчётов: `node --test tests/`.
-Числа правятся в `source\RobRunHelper\web\js\rules.js`, данные и картинки собирает `tools\build_data.py`.
+`source\build.cmd` (needs the .NET 10 SDK) puts both exe files next to this file. Tests: `node --test tests/`.
+The numbers are in `source\RobRunHelper\web\js\rules.js`; `tools\build_data.py` builds the data and pictures.

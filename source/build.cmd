@@ -10,7 +10,7 @@ set OUT=%TEMP%\robrun-build
 
 where dotnet >nul 2>nul
 if errorlevel 1 (
-  echo Не найден .NET SDK. Поставь .NET 10 SDK: https://dotnet.microsoft.com/download/dotnet/10.0
+  echo .NET SDK not found. Install the .NET 10 SDK: https://dotnet.microsoft.com/download/dotnet/10.0
   goto failed
 )
 if exist "%OUT%" rmdir /s /q "%OUT%"
@@ -25,15 +25,15 @@ copy /y "%OUT%\portable\RobRunHelper.exe" "..\RobRun-Helper-portable.exe" >nul |
 rmdir /s /q "%OUT%"
 
 echo.
-echo Готово. Программа лежит на папку выше.
+echo Done. The program is one folder up.
 if not "%1"=="-q" pause
 exit /b 0
 
 :busy
 echo.
-echo Программа сейчас открыта. Закрой её: правый клик по значку у часов, «Выход». Потом запусти сборку ещё раз.
+echo The program is open now. Close it: right click its icon near the clock, Exit. Then run the build again.
 :failed
 echo.
-echo Сборка не удалась.
+echo The build failed.
 if not "%1"=="-q" pause
 exit /b 1

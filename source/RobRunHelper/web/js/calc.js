@@ -1,10 +1,11 @@
 // Pure calculations, no page code. Tested by tests/calc.test.mjs.
+import { tr } from './lang.js';
 import { YEAR, CAP, LENNY, LINE, WASH, BENCH, DECODERS, FUSES, TARGETS, RAID, FAME, BAGS, WIPE } from './rules.js';
 
 // ---- sentence
 export const LINES = [
-  ['bank', 'Банковский счет'], ['goods', 'Имущество'], ['estate', 'Недвижимость'], ['cars', 'Транспорт'], ['land', 'Землевладение'],
-  ['links', 'Установление преступных связей'], ['clan', 'Финансирование преступных кланов'], ['lenny', 'Особо крупный перевод третьим лицам'],
+  ['bank', tr('Bank account', 'Банковский счет')], ['goods', tr('Possessions', 'Имущество')], ['estate', tr('Properties', 'Недвижимость')], ['cars', tr('Vehicles', 'Транспорт')], ['land', tr('Land ownership', 'Землевладение')],
+  ['links', tr('Establishing criminal ties', 'Установление преступных связей')], ['clan', tr('Funding criminal clans', 'Финансирование преступных кланов')], ['lenny', tr('Large-value transfer to a third party', 'Особо крупный перевод третьим лицам')],
 ];
 export const lineOf = id => LINE.find(([, re]) => re.test(id))?.[0] || 'goods';
 
@@ -12,10 +13,10 @@ export const lineOf = id => LINE.find(([, re]) => re.test(id))?.[0] || 'goods';
 export function sentence(S, nodes) {
   const L = Object.fromEntries(LINES.map(([id, n]) => [id, { id, n, sum: 0, items: [] }]));
   const add = (line, it) => { if (it.sum > 0) { L[line].sum += it.sum; L[line].items.push(it); } };
-  add('bank', { id: 'bank', n: 'Деньги на счете', sum: S.money.bank });
-  add('goods', { id: 'cash', n: 'Наличные', sum: S.money.cash, i: 'cash_3', q: 0 });
-  add('goods', { id: 'other', n: 'Другое имущество', sum: S.money.other });
-  add('clan', { id: 'clan', n: 'Взносы в клан', sum: S.money.clan });
+  add('bank', { id: 'bank', n: tr('Money in the account', 'Деньги на счете'), sum: S.money.bank });
+  add('goods', { id: 'cash', n: tr('Cash', 'Наличные'), sum: S.money.cash, i: 'cash_3', q: 0 });
+  add('goods', { id: 'other', n: tr('Other possessions', 'Другое имущество'), sum: S.money.other });
+  add('clan', { id: 'clan', n: tr('Clan contributions', 'Взносы в клан'), sum: S.money.clan });
   for (const id in S.tree.open) if (nodes[id]) add('links', { id, n: nodes[id].n, sum: nodes[id].r, i: nodes[id].i, q: nodes[id].q });
   for (const id in S.tree.have) if (nodes[id]) add(lineOf(id), { id, n: nodes[id].n, k: S.tree.have[id], sum: nodes[id].s * S.tree.have[id], i: nodes[id].i, q: nodes[id].q, src: 'tree' });
   const lines = Object.values(L);

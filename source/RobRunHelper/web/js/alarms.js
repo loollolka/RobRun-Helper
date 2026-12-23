@@ -1,6 +1,7 @@
 // Alarms: everything that ends at a known time. The Windows host watches the clock (it also works minimised),
 // a plain browser page does it itself. Sound is always played by the page.
-import { S, host, onChange, toast, usd, plural, span } from './core.js';
+import { S, host, onChange, toast, usd, plural, many, span } from './core.js';
+import { tr } from './lang.js';
 import { BENCH } from './rules.js';
 import { cellAt, washAt, wipeAt } from './calc.js';
 
@@ -11,7 +12,7 @@ export function running(now = Date.now()) {
   for (const b of S.bench.list) {
     const t = BENCH[b.type], title = `${t.n} ${benchNo(b)}`;
     if (t.cash) {
-      if (b.at) { const s = washAt(b, now); out.push({ id: `${b.id}:${Math.round(s.end / 1000)}`, at: s.end, bench: b.id, title, text: `Отмыто ${usd(b.all || b.sum)}`, i: 'cash_3', q: 1, n: 0 }); }
+      if (b.at) { const s = washAt(b, now); out.push({ id: `${b.id}:${Math.round(s.end / 1000)}`, at: s.end, bench: b.id, title, text: tr(`${usd(b.all || b.sum)} laundered`, `Отмыто ${usd(b.all || b.sum)}`), i: 'cash_3', q: 1, n: 0 }); }
       continue;
     }
     const by = new Map();
@@ -21,14 +22,14 @@ export function running(now = Date.now()) {
       const g = by.get(sec);
       if (g) g.n++; else by.set(sec, { id: `${b.id}:${sec}`, at: end, bench: b.id, title, i: k.ripe || k.i, q: k.q, n: 1, name: k.n });
     }
-    for (const g of by.values()) out.push({ ...g, text: b.type === 'grow' ? `Созрело: ${g.n} ${plural(g.n, 'куст', 'куста', 'кустов')}` : `${t.done}: ${g.name}${g.n > 1 ? ` ×${g.n}` : ''}` });
+    for (const g of by.values()) out.push({ ...g, text: b.type === 'grow' ? tr(`Grown: ${many(g.n, 'bush', 'bushes')}`, `Созрело: ${g.n} ${plural(g.n, 'куст', 'куста', 'кустов')}`) : `${t.done}: ${g.name}${g.n > 1 ? ` ×${g.n}` : ''}` });
   }
   return out.sort((a, b) => a.at - b.at);
 }
 function reminders() {
   if (!S.wipe.start) return [];
   const end = wipeAt(S.wipe.start);
-  return Object.keys(S.wipe.remind).filter(m => S.wipe.remind[m]).map(m => ({ id: `wipe:${m}:${end}`, at: end - m * 60000, title: 'Конфискация', text: `До конфискации осталось ${span(m * 60)}`, i: 'evict_plot_1', q: 4 }));
+  return Object.keys(S.wipe.remind).filter(m => S.wipe.remind[m]).map(m => ({ id: `wipe:${m}:${end}`, at: end - m * 60000, title: tr('Confiscation', 'Конфискация'), text: tr(`Confiscation in ${span(m * 60)}`, `До конфискации осталось ${span(m * 60)}`), i: 'evict_plot_1', q: 4 }));
 }
 export const alarms = () => [...running(), ...reminders()];
 
@@ -68,7 +69,7 @@ export function startAlarms() {
   // what ended while the program was closed: one quiet line, no sound
   const late = running(born).filter(a => a.at <= born);
   for (const a of alarms()) if (a.at <= born) fired.add(a.id);
-  if (late.length) toast('Уже готово', late.slice(0, 3).map(a => `${a.title}: ${a.text}`).join('. ') + (late.length > 3 ? ` и ещё ${late.length - 3}` : ''), late[0].i, late[0].q, 10000);
+  if (late.length) toast(tr('Already done', 'Уже готово'), late.slice(0, 3).map(a => `${a.title}: ${a.text}`).join('. ') + (late.length > 3 ? tr(` and ${late.length - 3} more`, ` и ещё ${late.length - 3}`) : ''), late[0].i, late[0].q, 10000);
   onChange(sync); sync();
   if (host) host.addEventListener('message', e => { if (e.data?.t === 'alarm') { const a = alarms().find(x => x.id === e.data.id); if (a) fire(a); } });
   else setInterval(() => { const now = Date.now(); for (const a of alarms()) if (a.at <= now && !fired.has(a.id)) fire(a); }, 500);

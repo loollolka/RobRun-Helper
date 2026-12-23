@@ -1,6 +1,7 @@
 // The Shipments tree, laid out like the game's own screen: a white line in the middle, Lenny in the centre,
 // branches grow up and down from their photos. Sizes are the game's at 1920x1080, only the empty gaps are shorter.
-import { G, NODE, S, $, save, img, ico, esc, usd, short, bump, delegate, tips, toast, clamp, years, plural } from './core.js';
+import { G, NODE, S, $, save, img, ico, esc, usd, short, bump, delegate, tips, toast, clamp, years, plural, many } from './core.js';
+import { tr } from './lang.js';
 import { lineOf, LINES } from './calc.js';
 
 const T = 84, PX = 100, PY = 128;                       // tile, column step, row step
@@ -51,7 +52,7 @@ function toggle(id) {
   if (o[id]) {
     const old = { ...o }, gone = [id, ...below(id)].filter(isOpen);
     for (const g of gone) delete o[g];
-    if (gone.length > 2) toast(`Закрыто: ${gone.length} ${plural(gone.length, 'товар', 'товара', 'товаров')}`, 'Вместе с ним закрылось всё, что шло после.', NODE[id].i, NODE[id].q, 7000, ['Вернуть', () => { S.tree.open = old; save(); }]);
+    if (gone.length > 2) toast(tr(`Locked: ${many(gone.length, 'item', 'items')}`, `Закрыто: ${gone.length} ${plural(gone.length, 'товар', 'товара', 'товаров')}`), tr('Everything after it was locked as well.', 'Вместе с ним закрылось всё, что шло после.'), NODE[id].i, NODE[id].q, 7000, [tr('Undo', 'Вернуть'), () => { S.tree.open = old; save(); }]);
   } else for (const c of chain(id)) o[c] = 1;
   save();
 }
@@ -67,29 +68,29 @@ const tipHtml = el => {
   const n = NODE[el.closest('.nd')?.dataset.id];
   if (!n) return '';
   const k = S.tree.have[n.id] || 0, L = LINES.find(l => l[0] === lineOf(n.id))[1], need = [];
-  if (n.p && !isOpen(n.p)) need.push(['Lock', `Сначала «${NODE[n.p].n}»`, 0]);
-  if (n.l) need.push(['House', `Поселение уровня ${n.l} или выше`, 1]);
-  if (n.j) need.push(['Term_Imprisonment', `Срок заключения: ${years(n.j)}`, S.money.total >= n.j]);
+  if (n.p && !isOpen(n.p)) need.push(['Lock', tr(`First: ${NODE[n.p].n}`, `Сначала «${NODE[n.p].n}»`), 0]);
+  if (n.l) need.push(['House', tr(`Settlement of level ${n.l} or higher`, `Поселение уровня ${n.l} или выше`), 1]);
+  if (n.j) need.push(['Term_Imprisonment', tr(`Jail time: ${years(n.j)}`, `Срок заключения: ${years(n.j)}`), S.money.total >= n.j]);
   return `<h4 class="qn${n.q}">${esc(n.n)}</h4>${n.d ? `<p class="d">${esc(n.d)}</p>` : ''}
-    <div class="tp"><span><small>Открыть</small>${n.r ? usd(n.r) : 'бесплатно'}</span><span><small>Купить</small>${usd(n.b)}</span></div>
-    <dl>${n.r ? `<dt>К сроку за открытие</dt><dd class="lime">+${usd(n.r)}</dd>` : ''}<dt>К сроку за штуку (${L.toLowerCase()})</dt><dd class="lime">+${usd(n.s)}</dd>${k ? `<dt>Куплено ${k} шт.</dt><dd>${usd(k * n.s)}</dd>` : ''}</dl>
+    <div class="tp"><span><small>${tr('Unlock', 'Открыть')}</small>${n.r ? usd(n.r) : tr('free', 'бесплатно')}</span><span><small>${tr('Buy', 'Купить')}</small>${usd(n.b)}</span></div>
+    <dl>${n.r ? `<dt>${tr('To the sentence for unlocking', 'К сроку за открытие')}</dt><dd class="lime">+${usd(n.r)}</dd>` : ''}<dt>${tr(`To the sentence for each (${L.toLowerCase()})`, `К сроку за штуку (${L.toLowerCase()})`)}</dt><dd class="lime">+${usd(n.s)}</dd>${k ? `<dt>${tr(`Bought: ${k}`, `Куплено ${k} шт.`)}</dt><dd>${usd(k * n.s)}</dd>` : ''}</dl>
     ${need.length ? `<div class="rq">${need.map(([i, t, ok]) => `<div class="${ok ? '' : 'redt'}">${ico(i)}${esc(t)}</div>`).join('')}</div>` : ''}`;
 };
 
 export function mountTree(root) {
   root.innerHTML = `
     <div class="tr-top"><div class="tabs" role="tablist">${G.branches.map((b, i) => `<button class="tab s" role="tab" data-act="jump" data-i="${i}"><span>${b.n}</span></button>`).join('')}</div></div>
-    <div class="tr-view" tabindex="0" aria-label="Ветка поставок">
+    <div class="tr-view" tabindex="0" aria-label="${tr('Shipments tree', 'Ветка поставок')}">
       <div class="tr-m"><div class="tr-c">
         <svg class="tr-l" style="left:${box.x0}px;top:${box.y0}px" width="${box.x1 - box.x0}" height="${box.y1 - box.y0}" viewBox="${box.x0} ${box.y0} ${box.x1 - box.x0} ${box.y1 - box.y0}"></svg>
-        <div class="ph lenny" style="left:-80px;top:-92px"><img src="img/art/vendor.webp" alt="Ленни" draggable="false"></div>
+        <div class="ph lenny" style="left:-80px;top:-92px"><img src="img/art/vendor.webp" alt="${tr('Lenny', 'Ленни')}" draggable="false"></div>
         ${G.branches.map((b, i) => `<button class="ph ${heads[i].up ? 'up' : ''}" data-act="jump" data-i="${i}" style="left:${heads[i].x - PW / 2}px;top:${heads[i].up ? UP.photo : DOWN.photo}px"><span>${b.n}</span><img src="img/art/${b.img.toLowerCase()}.webp" alt="" draggable="false"></button>`).join('')}
         ${G.nodes.map(n => { const p = pos[n.id], t = tier(n); return `<div class="nd ${G.branches[n.br].id === 'guns' ? 'gun' : ''}" role="button" tabindex="0" data-act="node" data-tip data-gap="34" data-id="${n.id}" style="left:${p.x}px;top:${p.y}px" aria-label="${esc(n.n)}">${img(n.i)}${t ? `<span class="nd-l">${t}</span>` : ''}${n.j ? `<span class="nd-j">${ico('Term_Imprisonment')}${n.j}</span>` : ''}<span class="nd-k"></span><span class="nd-n">${esc(n.n)}</span>
-          <span class="nd-s"><button type="button" tabindex="-1" data-act="buy" data-d="-1" aria-label="Меньше">−</button><output>0</output><button type="button" tabindex="-1" data-act="buy" data-d="1" aria-label="Больше">+</button></span></div>`; }).join('')}
+          <span class="nd-s"><button type="button" tabindex="-1" data-act="buy" data-d="-1" aria-label="${tr('Less', 'Меньше')}">−</button><output>0</output><button type="button" tabindex="-1" data-act="buy" data-d="1" aria-label="${tr('More', 'Больше')}">+</button></span></div>`; }).join('')}
       </div></div>
-      <label class="tr-find">${ico('Search')}<input class="inp" type="search" placeholder="Найти товар" aria-label="Найти товар"></label>
+      <label class="tr-find">${ico('Search')}<input class="inp" type="search" placeholder="${tr('Find an item', 'Найти товар')}" aria-label="${tr('Find an item', 'Найти товар')}"></label>
       <div class="tr-sum"></div>
-      <div class="tr-z"><button class="ib" data-act="zoom" data-d="1" aria-label="Ближе">${ico('Plus_Stroke')}</button><button class="ib" data-act="zoom" data-d="-1" aria-label="Дальше"><b>−</b></button><button class="ib" data-act="fit" aria-label="Все ветки сразу" title="Все ветки сразу">${ico('CircularArrows')}</button></div>
+      <div class="tr-z"><button class="ib" data-act="zoom" data-d="1" aria-label="${tr('Zoom in', 'Ближе')}">${ico('Plus_Stroke')}</button><button class="ib" data-act="zoom" data-d="-1" aria-label="${tr('Zoom out', 'Дальше')}"><b>−</b></button><button class="ib" data-act="fit" aria-label="${tr('All branches at once', 'Все ветки сразу')}" title="${tr('All branches at once', 'Все ветки сразу')}">${ico('CircularArrows')}</button></div>
     </div>`;
   const view = $('.tr-view', root), canvas = $('.tr-c', root), svg = $('.tr-l', root), sum = $('.tr-sum', root);
   const els = Object.fromEntries([...canvas.querySelectorAll('.nd')].map(e => [e.dataset.id, e]));
@@ -108,7 +109,7 @@ export function mountTree(root) {
       have += k * n.s;
     }
     svg.innerHTML = `<path class="mid" d="M${box.x0 + 40} 0H${box.x1 - 40}"/>` + lo.join('') + hi.join('');
-    sum.innerHTML = `<span><small>Открыто</small><b>${cnt} из ${G.nodes.length}</b></span><span><small>За открытие</small><b>${short(spent)}</b></span><span><small>За покупки</small><b>${short(have)}</b></span>${cnt || have ? `<button class="ib" data-act="wipe" aria-label="Очистить всё" title="Очистить всё">${ico('Icon_Cancel')}</button>` : ''}`;
+    sum.innerHTML = `<span><small>${tr('Unlocked', 'Открыто')}</small><b>${tr(`${cnt} of ${G.nodes.length}`, `${cnt} из ${G.nodes.length}`)}</b></span><span><small>${tr('For unlocking', 'За открытие')}</small><b>${short(spent)}</b></span><span><small>${tr('For purchases', 'За покупки')}</small><b>${short(have)}</b></span>${cnt || have ? `<button class="ib" data-act="wipe" aria-label="${tr('Clear everything', 'Очистить всё')}" title="${tr('Clear everything', 'Очистить всё')}">${ico('Icon_Cancel')}</button>` : ''}`;
   }
 
   // ---- view
@@ -150,7 +151,7 @@ export function mountTree(root) {
   const up = () => { drag = null; view.classList.remove('drag'); };
   view.addEventListener('pointerup', up); view.addEventListener('pointercancel', up);
   view.addEventListener('wheel', e => { e.preventDefault(); const r = view.getBoundingClientRect(); zoom(e.clientX - r.left, e.clientY - r.top, Math.exp(-(e.deltaMode ? e.deltaY * 33 : e.deltaY) * .0014)); }, { passive: false });
-  view.addEventListener('contextmenu', e => { const n = e.target.closest('.nd'); if (n) { e.preventDefault(); bump(S.tree.have, n.dataset.id, e.shiftKey ? -1 : 1, 999); save(); } });
+  view.addEventListener('contextmenu', e => { const n = e.target.closest('.nd'); if (n) { e.preventDefault(); bump(S.tree.have, n.dataset.id, e.shiftKey ? -1 : 1, 999); save(); retip(); } });
   view.addEventListener('keydown', e => {
     const n = e.target.closest?.('.nd');
     if (n && (e.key === 'Enter' || e.key === ' ')) toggle(n.dataset.id);
@@ -162,15 +163,15 @@ export function mountTree(root) {
   delegate(root, {
     jump: el => { if (moved < 5 || el.classList.contains('tab')) jump(+el.dataset.i); },
     node: (el, e) => { if (moved < 5 && !e.target.closest('.nd-s')) toggle(el.dataset.id); },
-    buy: el => { if (moved < 5) { bump(S.tree.have, el.closest('.nd').dataset.id, +el.dataset.d, 999); save(); } },
+    buy: el => { if (moved < 5) { bump(S.tree.have, el.closest('.nd').dataset.id, +el.dataset.d, 999); save(); retip(); } },
     zoom: el => { glide(); zoom(view.clientWidth / 2, view.clientHeight / 2, +el.dataset.d > 0 ? 1.35 : 1 / 1.35); },
     fit: () => show(box, true),
     wipe: () => {
       const old = structuredClone(S.tree); S.tree.open = {}; S.tree.have = {}; save();
-      toast('Ветка очищена', 'Открытое и купленное сброшено.', '', 1, 9000, ['Вернуть', () => { S.tree = old; save(); }]);
+      toast(tr('Tree cleared', 'Ветка очищена'), tr('Unlocked and bought items were reset.', 'Открытое и купленное сброшено.'), '', 1, 9000, [tr('Undo', 'Вернуть'), () => { S.tree = old; save(); }]);
     },
   });
-  tips(view, tipHtml);
+  const retip = tips(view, tipHtml);
 
   const find = $('.tr-find input', root);
   find.addEventListener('input', () => {
