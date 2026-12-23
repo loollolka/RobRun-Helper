@@ -19,13 +19,16 @@
 Если закрыть окно, когда идут таймеры, программа останется у часов. Закрыть совсем: правый клик по значку, «Выход».
 Язык (EN или RU) и размер переключаются внизу справа.
 
-![Карта](docs/map-ru.jpg)
+## Скриншоты
 
-![Срок](docs/jail-time-ru.jpg)
-
-![Таймеры](docs/timers-ru.jpg)
-
-![Бартер](docs/barter-ru.jpg)
+| | |
+|---|---|
+| **Карта: что нужно для комнаты**<br>[![Карта: что нужно для комнаты](docs/map-ru.jpg)](docs/map-ru.jpg) | **Карта: весь город**<br>[![Карта: весь город](docs/map-city-ru.jpg)](docs/map-city-ru.jpg) |
+| **Срок: поставки**<br>[![Срок: поставки](docs/jail-time-ru.jpg)](docs/jail-time-ru.jpg) | **Срок: деньги и Ленни**<br>[![Срок: деньги и Ленни](docs/jail-money-ru.jpg)](docs/jail-money-ru.jpg) |
+| **Срок: что открывается за годы**<br>[![Срок: что открывается за годы](docs/jail-unlocks-ru.jpg)](docs/jail-unlocks-ru.jpg) | **Таймеры: кусты**<br>[![Таймеры: кусты](docs/timers-ru.jpg)](docs/timers-ru.jpg) |
+| **Таймеры: вскрытие**<br>[![Таймеры: вскрытие](docs/timers-opening-ru.jpg)](docs/timers-opening-ru.jpg) | **Таймеры: отмывка**<br>[![Таймеры: отмывка](docs/timers-laundering-ru.jpg)](docs/timers-laundering-ru.jpg) |
+| **Бартер**<br>[![Бартер](docs/barter-ru.jpg)](docs/barter-ru.jpg) | **Коллекции**<br>[![Коллекции](docs/collections-ru.jpg)](docs/collections-ru.jpg) |
+| **Калькулятор рейда**<br>[![Калькулятор рейда](docs/raid-ru.jpg)](docs/raid-ru.jpg) | **Таймер вайпа**<br>[![Таймер вайпа](docs/wipe-ru.jpg)](docs/wipe-ru.jpg) |
 
 ## Что внутри
 

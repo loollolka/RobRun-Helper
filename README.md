@@ -19,13 +19,16 @@ Both need WebView2. Windows 11 already has it; if it is missing, the program sho
 If you close the window while timers are running, the program stays near the clock. To close it for good: right click the icon, Exit.
 The language (EN or RU) and the size are switched at the bottom right.
 
-![Map](docs/map-en.jpg)
+## Screenshots
 
-![Jail time](docs/jail-time-en.jpg)
-
-![Timers](docs/timers-en.jpg)
-
-![Barter](docs/barter-en.jpg)
+| | |
+|---|---|
+| **Map: what a room needs**<br>[![Map: what a room needs](docs/map-en.jpg)](docs/map-en.jpg) | **Map: the whole city**<br>[![Map: the whole city](docs/map-city-en.jpg)](docs/map-city-en.jpg) |
+| **Jail time: shipments**<br>[![Jail time: shipments](docs/jail-time-en.jpg)](docs/jail-time-en.jpg) | **Jail time: money and Lenny**<br>[![Jail time: money and Lenny](docs/jail-money-en.jpg)](docs/jail-money-en.jpg) |
+| **Jail time: what the years unlock**<br>[![Jail time: what the years unlock](docs/jail-unlocks-en.jpg)](docs/jail-unlocks-en.jpg) | **Timers: bushes**<br>[![Timers: bushes](docs/timers-en.jpg)](docs/timers-en.jpg) |
+| **Timers: opening cargo**<br>[![Timers: opening cargo](docs/timers-opening-en.jpg)](docs/timers-opening-en.jpg) | **Timers: laundering**<br>[![Timers: laundering](docs/timers-laundering-en.jpg)](docs/timers-laundering-en.jpg) |
+| **Barter**<br>[![Barter](docs/barter-en.jpg)](docs/barter-en.jpg) | **Collections**<br>[![Collections](docs/collections-en.jpg)](docs/collections-en.jpg) |
+| **Raid calculator**<br>[![Raid calculator](docs/raid-en.jpg)](docs/raid-en.jpg) | **Confiscation (wipe) timer**<br>[![Confiscation (wipe) timer](docs/wipe-en.jpg)](docs/wipe-en.jpg) |
 
 ## What is inside
 
